@@ -32,7 +32,7 @@ See [Usage](#usage) for what a service has to bring itself.
 
 Current consumers: `blinds-service`, `weather-service` (2.x); `boiler-service`, `heating-service`,
 `shelly-cloud-service`, `water-service` (1.0.0); `appliance-service` (2.2.0 - the Gen1 meter);
-`energy-service` (2.3.0 - the three-phase meter); `water-service` takes 2.5.0 for the water valve and 2.6.0 for the circulation pump (the timer of a relay, HAS-404); `aircon-service` takes 2.7.0 for the meter of the plug of an air conditioner (HAS-389, for HAS-390).
+`energy-service` (2.3.0 - the three-phase meter; 2.8.0 - the uptime of a Gen1 plug, HAS-568); `water-service` takes 2.5.0 for the water valve and 2.6.0 for the circulation pump (the timer of a relay, HAS-404); `aircon-service` takes 2.7.0 for the meter of the plug of an air conditioner (HAS-389, for HAS-390).
 
 ## Installation
 
@@ -43,7 +43,7 @@ workflow on release.
 <dependency>
     <groupId>cloud.cholewa</groupId>
     <artifactId>shelly-client</artifactId>
-    <version>2.7.0</version>
+    <version>2.8.0</version>
 </dependency>
 ```
 
@@ -65,7 +65,7 @@ Add the organization's GitHub Packages repository (requires a GitHub token with
 
 | Model | What it is |
 |---|---|
-| `Gen1DeviceStatus` | The envelope: `rollers`, `lights`, `relays`, and `mode`, `unixtime`, `wifi_sta`, `cloud`. Which list is filled says what the device is - a Shelly 2.5 does not send `mode`. Since 2.4.0 (HAS-367) the sensors of the temperature add-on of a Shelly 1 / 1PM: `ext_temperature` and `ext_humidity` - maps by the index of the sensor (`"0"`, `"1"`, ...) of `ExternalTemperatureValue` (`hwID`, `tC`, `tF`) and `ExternalHumidityValue` (`hwID`, `hum` %) - and `ext_sensors.temperature_unit`; empty maps without the add-on. Checked on the Shelly 1 of the sauna (one DS18B20, firmware 1.14.0). |
+| `Gen1DeviceStatus` | The envelope: `rollers`, `lights`, `relays`, and `mode`, `unixtime`, `wifi_sta`, `cloud`. Which list is filled says what the device is - a Shelly 2.5 does not send `mode`. Since 2.4.0 (HAS-367) the sensors of the temperature add-on of a Shelly 1 / 1PM: `ext_temperature` and `ext_humidity` - maps by the index of the sensor (`"0"`, `"1"`, ...) of `ExternalTemperatureValue` (`hwID`, `tC`, `tF`) and `ExternalHumidityValue` (`hwID`, `hum` %) - and `ext_sensors.temperature_unit`; empty maps without the add-on. Checked on the Shelly 1 of the sauna (one DS18B20, firmware 1.14.0). Since 2.8.0 (HAS-568) `uptime` - seconds since the device started: a Gen1 relay reads `source` `input` after a power-on as after its button (seen on a Plug S, firmware 1.14.0), so only the uptime tells a restart. |
 | `RollerStatus` | One roller of a Shelly 2.5: `state` (`stop` / `open` / `close` - what the motor does), `current_pos` (0 closed to 100 open, meaningful only while `positioning` is true), `last_direction`, `stop_reason`, `calibrating`. |
 | `Gen1LightStatus` | One light, for every Gen1 light (RGBW2, bulb, Duo): `ison`, `mode`, `red` / `green` / `blue` / `white`, `gain`, `brightness`, `temp`. **In the mode `color` the level is `gain`, in the mode `white` it is `brightness`**; a field the device does not have is missing. |
 | `Relay` | One relay (since 0.0.x). |
