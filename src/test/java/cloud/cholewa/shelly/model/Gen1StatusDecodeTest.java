@@ -91,6 +91,7 @@ class Gen1StatusDecodeTest {
         assertEquals(1, status.getRelays().size());
         assertTrue(status.getRelays().get(0).getIson());
         assertEquals("input", status.getRelays().get(0).getSource());
+        assertEquals(42377L, status.getUptime());
         assertFalse(status.getCloud().getConnected());
         assertTrue(status.getRollers().isEmpty());
         assertTrue(status.getLights().isEmpty());
@@ -176,6 +177,8 @@ class Gen1StatusDecodeTest {
         assertNull(withoutAddOn.getExtSensors());
         assertTrue(withoutAddOn.getExtTemperature().isEmpty());
         assertTrue(withoutAddOn.getExtHumidity().isEmpty());
+        // HAS-568: no uptime is not zero - nothing tells the device restarted
+        assertNull(withoutAddOn.getUptime());
 
         ExternalTemperatureValue sensor = Samples.decodeText("{}", ExternalTemperatureValue.class);
         assertNull(sensor.gettC());

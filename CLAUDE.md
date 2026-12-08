@@ -5,7 +5,7 @@ workspace. Java 21, Maven, published to GitHub Packages
 (`maven.pkg.github.com/smart-home-automation-system/shelly-client`, pom server id
 `github`). Consumed by `blinds-service`, `weather-service` (2.x) and `boiler-service`, `heating-service`,
 `shelly-cloud-service`, `water-service` (2.5.0 for the water valve with HAS-316, 2.6.0 for the timer of the relay of the circulation pump with HAS-404); `appliance-service` reads the Gen1 meter (2.2.0, HAS-278);
-`energy-service` the three-phase meter (2.3.0, HAS-327); `aircon-service` the meter of the plug of an air conditioner
+`energy-service` the three-phase meter (2.3.0, HAS-327) and the uptime of a Gen1 plug (2.8.0, HAS-568); `aircon-service` the meter of the plug of an air conditioner
 (2.7.0, HAS-389).
 
 Org-wide conventions and working rules (PR flow, branch naming `feature/HAS-<n>`,
@@ -112,6 +112,10 @@ Consequences:
   documentation of another meter, the device sends neither. `pm1` was skipped by the decoder before; since 2.7.0 it is
   decoded, so a consumer reading every status gets those events. `SwitchStatus` already carried `apower`, `voltage`
   and `aenergy` of a Plus Plug S (checked on the plug of the indoor units, firmware 1.7.6) - no change.
+- **The uptime of a Gen1 device** (2.8.0, HAS-568): `uptime` of `Gen1DeviceStatus`, seconds since the start. A Gen1
+  relay has no power-on source of its own: after a restart `source` reads `input`, the word of its button (seen on a Plug
+  S, firmware 1.14.0 - a plug of the house restarted on 2026-12-07 and read `input`, `default_state: on`); a Gen2+ switch reads
+  `init`. So a consumer that has to tell a power-on from a hand switch on Gen1 compares the uptime with its own moment.
 - **The dynamic components are not in `Shelly.GetStatus`** (`bthomedevice`, `bthomesensor`,
   the virtual ones): `Shelly.GetComponents` with `dynamic_only` lists them, a page at a time
   (11 on that plug) - `dynamicComponents` reads every page.

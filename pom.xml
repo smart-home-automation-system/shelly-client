@@ -31,7 +31,7 @@
 		<!-- The versions of everything Spring Boot manages come from its BOM - the one the
 		     consumers build on - so the clients and the decoder are compiled and tested against
 		     what a service runs them with. Moved with the Boot parent of the services -->
-		<spring-boot.version>4.1.2</spring-boot.version>
+		<spring-boot.version>4.2.0</spring-boot.version>
 		<mockwebserver3.version>5.5.1</mockwebserver3.version>
 		<swagger-annotations.version>2.2.52</swagger-annotations.version>
 
@@ -280,6 +280,8 @@
 						<directory>${project.basedir}/src/main/java/cloud/cholewa/shelly/model</directory>
 					</directories>
 					<configFile>${project.basedir}/formatter.xml</configFile>
+					<!-- the generated models in LF on every machine, as .gitattributes says -->
+					<lineEnding>LF</lineEnding>
 				</configuration>
 				<executions>
 					<execution>
@@ -299,6 +301,7 @@
 					<removeUnused>true</removeUnused>
 					<staticAfter>true</staticAfter>
 					<treatSamePackageAsUnused>true</treatSamePackageAsUnused>
+					<lineEnding>LF</lineEnding>
 					<directories>
 						<directory>${project.basedir}/src/main/java/cloud/cholewa/shelly/model</directory>
 					</directories>
