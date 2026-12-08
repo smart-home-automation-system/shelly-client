@@ -5,5 +5,6 @@
   "relays": [
     {"ison": true, "has_timer": false, "timer_started": 0, "timer_duration": 0, "timer_remaining": 0, "overpower": false, "source": "input"}
   ],
-  "meters": [{"power": 41.3, "is_valid": true}]
+  "meters": [{"power": 41.3, "is_valid": true}],
+  "uptime": 42377
 }

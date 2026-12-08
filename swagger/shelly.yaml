@@ -138,6 +138,13 @@ components:
         and the maps read as empty.
       type: object
       properties:
+        uptime:
+          description: >-
+            Seconds since the device started (2.8.0). A Gen1 relay gives no source of its own after
+            a power-on - it reads input, as after its button (seen on a Plug S, firmware 1.14.0) - so
+            only the uptime tells that the device restarted since a given moment.
+          type: integer
+          format: int64
         mode:
           description: >-
             color or white - the mode of an RGBW2 or a bulb. A Shelly 2.5 does not say in

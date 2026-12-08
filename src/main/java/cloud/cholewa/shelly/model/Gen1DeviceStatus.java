@@ -13,16 +13,19 @@ import java.util.Objects;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
-@JsonPropertyOrder({Gen1DeviceStatus.JSON_PROPERTY_MODE, Gen1DeviceStatus.JSON_PROPERTY_UNIXTIME,
-        Gen1DeviceStatus.JSON_PROPERTY_WIFI_STA, Gen1DeviceStatus.JSON_PROPERTY_CLOUD,
-        Gen1DeviceStatus.JSON_PROPERTY_ROLLERS, Gen1DeviceStatus.JSON_PROPERTY_LIGHTS,
-        Gen1DeviceStatus.JSON_PROPERTY_RELAYS, Gen1DeviceStatus.JSON_PROPERTY_EXT_SENSORS,
-        Gen1DeviceStatus.JSON_PROPERTY_EXT_TEMPERATURE, Gen1DeviceStatus.JSON_PROPERTY_EXT_HUMIDITY})
+@JsonPropertyOrder({Gen1DeviceStatus.JSON_PROPERTY_UPTIME, Gen1DeviceStatus.JSON_PROPERTY_MODE,
+        Gen1DeviceStatus.JSON_PROPERTY_UNIXTIME, Gen1DeviceStatus.JSON_PROPERTY_WIFI_STA,
+        Gen1DeviceStatus.JSON_PROPERTY_CLOUD, Gen1DeviceStatus.JSON_PROPERTY_ROLLERS,
+        Gen1DeviceStatus.JSON_PROPERTY_LIGHTS, Gen1DeviceStatus.JSON_PROPERTY_RELAYS,
+        Gen1DeviceStatus.JSON_PROPERTY_EXT_SENSORS, Gen1DeviceStatus.JSON_PROPERTY_EXT_TEMPERATURE,
+        Gen1DeviceStatus.JSON_PROPERTY_EXT_HUMIDITY})
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @NoArgsConstructor
 @SuperBuilder
 public class Gen1DeviceStatus {
 
+    public static final String JSON_PROPERTY_UPTIME = "uptime";
+    private Long uptime;
     public static final String JSON_PROPERTY_MODE = "mode";
     private String mode;
     public static final String JSON_PROPERTY_UNIXTIME = "unixtime";
@@ -43,6 +46,24 @@ public class Gen1DeviceStatus {
     private Map<String, ExternalTemperatureValue> extTemperature = new HashMap<>();
     public static final String JSON_PROPERTY_EXT_HUMIDITY = "ext_humidity";
     private Map<String, ExternalHumidityValue> extHumidity = new HashMap<>();
+
+    public Gen1DeviceStatus uptime(Long uptime) {
+        this.uptime = uptime;
+        return this;
+    }
+
+    @Nullable
+    @JsonProperty(JSON_PROPERTY_UPTIME)
+    @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+    public Long getUptime() {
+        return uptime;
+    }
+
+    @JsonProperty(JSON_PROPERTY_UPTIME)
+    @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+    public void setUptime(Long uptime) {
+        this.uptime = uptime;
+    }
 
     public Gen1DeviceStatus mode(String mode) {
         this.mode = mode;
@@ -281,7 +302,7 @@ public class Gen1DeviceStatus {
             return false;
         }
         Gen1DeviceStatus gen1DeviceStatus = (Gen1DeviceStatus) o;
-        return Objects.equals(this.mode, gen1DeviceStatus.mode)
+        return Objects.equals(this.uptime, gen1DeviceStatus.uptime) && Objects.equals(this.mode, gen1DeviceStatus.mode)
                 && Objects.equals(this.unixtime, gen1DeviceStatus.unixtime)
                 && Objects.equals(this.wifiSta, gen1DeviceStatus.wifiSta)
                 && Objects.equals(this.cloud, gen1DeviceStatus.cloud)
@@ -295,7 +316,7 @@ public class Gen1DeviceStatus {
 
     @Override
     public int hashCode() {
-        return Objects.hash(mode, unixtime, wifiSta, cloud, rollers, lights, relays, extSensors, extTemperature,
+        return Objects.hash(uptime, mode, unixtime, wifiSta, cloud, rollers, lights, relays, extSensors, extTemperature,
                 extHumidity);
     }
 
@@ -303,6 +324,7 @@ public class Gen1DeviceStatus {
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append("class Gen1DeviceStatus {\n");
+        sb.append("    uptime: ").append(toIndentedString(uptime)).append("\n");
         sb.append("    mode: ").append(toIndentedString(mode)).append("\n");
         sb.append("    unixtime: ").append(toIndentedString(unixtime)).append("\n");
         sb.append("    wifiSta: ").append(toIndentedString(wifiSta)).append("\n");
