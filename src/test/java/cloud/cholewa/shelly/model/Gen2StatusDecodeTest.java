@@ -73,6 +73,19 @@ class Gen2StatusDecodeTest {
         assertEquals(5123.45, output.getAenergy().getTotal());
         assertEquals(39.1, output.getTemperature().gettC());
         assertTrue(output.getErrors().isEmpty());
+        assertNull(output.getTimerStartedAt());
+        assertNull(output.getTimerDuration());
+    }
+
+    // A timer of the output runs (toggle_after of Switch.Set): when it started, in Unix seconds
+    // with a fraction, and how long it is (2.9.0, HAS-595)
+    @Test
+    void shouldDecodeTheTimerOfASwitch() {
+        SwitchStatus output = Samples.decode("gen2/switch-status-timer.json", SwitchStatus.class);
+
+        assertTrue(output.getOutput());
+        assertEquals(1791889200.42, output.getTimerStartedAt());
+        assertEquals(8100.0, output.getTimerDuration());
     }
 
     @Test
@@ -354,6 +367,8 @@ class Gen2StatusDecodeTest {
         SwitchStatus output = Samples.decodeText("{}", SwitchStatus.class);
         assertNull(output.getOutput());
         assertNull(output.getApower());
+        assertNull(output.getTimerStartedAt());
+        assertNull(output.getTimerDuration());
 
         BthomeDeviceConfig device = Samples.decodeText("{}", BthomeDeviceConfig.class);
         assertNull(device.getId());

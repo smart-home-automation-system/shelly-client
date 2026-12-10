@@ -6,7 +6,7 @@ workspace. Java 21, Maven, published to GitHub Packages
 `github`). Consumed by `blinds-service`, `weather-service` (2.x) and `boiler-service`, `heating-service`,
 `shelly-cloud-service`, `water-service` (2.5.0 for the water valve with HAS-316, 2.6.0 for the timer of the relay of the circulation pump with HAS-404); `appliance-service` reads the Gen1 meter (2.2.0, HAS-278);
 `energy-service` the three-phase meter (2.3.0, HAS-327) and the uptime of a Gen1 plug (2.8.0, HAS-568); `aircon-service` the meter of the plug of an air conditioner
-(2.7.0, HAS-389).
+(2.7.0, HAS-389); `sauna-service` the safety timer of the preheat plug (2.9.0, HAS-595).
 
 Org-wide conventions and working rules (PR flow, branch naming `feature/HAS-<n>`,
 "user writes library code, Claude reviews", public-repo hygiene) live in the workspace
@@ -116,6 +116,10 @@ Consequences:
   relay has no power-on source of its own: after a restart `source` reads `input`, the word of its button (seen on a Plug
   S, firmware 1.14.0 - a plug of the house restarted on 2026-12-07 and read `input`, `default_state: on`); a Gen2+ switch reads
   `init`. So a consumer that has to tell a power-on from a hand switch on Gen1 compares the uptime with its own moment.
+- **The timer of a Gen2+ switch** (2.9.0, HAS-595): `switchSet(address, id, on, toggleAfterSeconds)` sends `toggle_after` and
+  `SwitchStatus` reads `timer_started_at` / `timer_duration` while it runs (the names of the Gen2 API; the device leaves
+  them out otherwise). The command is shown on `mockwebserver3` only, as every command; the status of the plug SAUNA
+  PREHEAT (Plus Plug S, firmware 1.7.6) was read without a timer - the sample with one has the shape of the API.
 - **The dynamic components are not in `Shelly.GetStatus`** (`bthomedevice`, `bthomesensor`,
   the virtual ones): `Shelly.GetComponents` with `dynamic_only` lists them, a page at a time
   (11 on that plug) - `dynamicComponents` reads every page.

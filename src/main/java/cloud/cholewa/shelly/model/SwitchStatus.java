@@ -14,7 +14,8 @@ import lombok.experimental.SuperBuilder;
 @JsonPropertyOrder({SwitchStatus.JSON_PROPERTY_ID, SwitchStatus.JSON_PROPERTY_SOURCE, SwitchStatus.JSON_PROPERTY_OUTPUT,
         SwitchStatus.JSON_PROPERTY_APOWER, SwitchStatus.JSON_PROPERTY_VOLTAGE, SwitchStatus.JSON_PROPERTY_CURRENT,
         SwitchStatus.JSON_PROPERTY_PF, SwitchStatus.JSON_PROPERTY_FREQ, SwitchStatus.JSON_PROPERTY_AENERGY,
-        SwitchStatus.JSON_PROPERTY_TEMPERATURE, SwitchStatus.JSON_PROPERTY_ERRORS})
+        SwitchStatus.JSON_PROPERTY_TEMPERATURE, SwitchStatus.JSON_PROPERTY_TIMER_STARTED_AT,
+        SwitchStatus.JSON_PROPERTY_TIMER_DURATION, SwitchStatus.JSON_PROPERTY_ERRORS})
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @NoArgsConstructor
 @SuperBuilder
@@ -40,6 +41,10 @@ public class SwitchStatus {
     private EnergyCounter aenergy;
     public static final String JSON_PROPERTY_TEMPERATURE = "temperature";
     private ComponentTemperature temperature;
+    public static final String JSON_PROPERTY_TIMER_STARTED_AT = "timer_started_at";
+    private Double timerStartedAt;
+    public static final String JSON_PROPERTY_TIMER_DURATION = "timer_duration";
+    private Double timerDuration;
     public static final String JSON_PROPERTY_ERRORS = "errors";
     private List<String> errors = new ArrayList<>();
 
@@ -225,6 +230,42 @@ public class SwitchStatus {
         this.temperature = temperature;
     }
 
+    public SwitchStatus timerStartedAt(Double timerStartedAt) {
+        this.timerStartedAt = timerStartedAt;
+        return this;
+    }
+
+    @Nullable
+    @JsonProperty(JSON_PROPERTY_TIMER_STARTED_AT)
+    @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+    public Double getTimerStartedAt() {
+        return timerStartedAt;
+    }
+
+    @JsonProperty(JSON_PROPERTY_TIMER_STARTED_AT)
+    @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+    public void setTimerStartedAt(Double timerStartedAt) {
+        this.timerStartedAt = timerStartedAt;
+    }
+
+    public SwitchStatus timerDuration(Double timerDuration) {
+        this.timerDuration = timerDuration;
+        return this;
+    }
+
+    @Nullable
+    @JsonProperty(JSON_PROPERTY_TIMER_DURATION)
+    @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+    public Double getTimerDuration() {
+        return timerDuration;
+    }
+
+    @JsonProperty(JSON_PROPERTY_TIMER_DURATION)
+    @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+    public void setTimerDuration(Double timerDuration) {
+        this.timerDuration = timerDuration;
+    }
+
     public SwitchStatus errors(List<String> errors) {
         this.errors = errors;
         return this;
@@ -266,12 +307,15 @@ public class SwitchStatus {
                 && Objects.equals(this.current, switchStatus.current) && Objects.equals(this.pf, switchStatus.pf)
                 && Objects.equals(this.freq, switchStatus.freq) && Objects.equals(this.aenergy, switchStatus.aenergy)
                 && Objects.equals(this.temperature, switchStatus.temperature)
+                && Objects.equals(this.timerStartedAt, switchStatus.timerStartedAt)
+                && Objects.equals(this.timerDuration, switchStatus.timerDuration)
                 && Objects.equals(this.errors, switchStatus.errors);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, source, output, apower, voltage, current, pf, freq, aenergy, temperature, errors);
+        return Objects.hash(id, source, output, apower, voltage, current, pf, freq, aenergy, temperature,
+                timerStartedAt, timerDuration, errors);
     }
 
     @Override
@@ -288,6 +332,8 @@ public class SwitchStatus {
         sb.append("    freq: ").append(toIndentedString(freq)).append("\n");
         sb.append("    aenergy: ").append(toIndentedString(aenergy)).append("\n");
         sb.append("    temperature: ").append(toIndentedString(temperature)).append("\n");
+        sb.append("    timerStartedAt: ").append(toIndentedString(timerStartedAt)).append("\n");
+        sb.append("    timerDuration: ").append(toIndentedString(timerDuration)).append("\n");
         sb.append("    errors: ").append(toIndentedString(errors)).append("\n");
         sb.append("}");
         return sb.toString();
