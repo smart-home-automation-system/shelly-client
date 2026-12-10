@@ -77,6 +77,15 @@ class Gen2StatusDecodeTest {
         assertNull(output.getTimerDuration());
     }
 
+    // No timer runs: the device leaves both fields out, and they stay unset (2.9.0, HAS-595)
+    @Test
+    void shouldLeaveTheTimerOfASwitchUnsetWhenNoneRuns() {
+        SwitchStatus output = Samples.decodeText("{}", SwitchStatus.class);
+
+        assertNull(output.getTimerStartedAt());
+        assertNull(output.getTimerDuration());
+    }
+
     // A timer of the output runs (toggle_after of Switch.Set): when it started, in Unix seconds
     // with a fraction, and how long it is (2.9.0, HAS-595)
     @Test
@@ -367,8 +376,6 @@ class Gen2StatusDecodeTest {
         SwitchStatus output = Samples.decodeText("{}", SwitchStatus.class);
         assertNull(output.getOutput());
         assertNull(output.getApower());
-        assertNull(output.getTimerStartedAt());
-        assertNull(output.getTimerDuration());
 
         BthomeDeviceConfig device = Samples.decodeText("{}", BthomeDeviceConfig.class);
         assertNull(device.getId());
