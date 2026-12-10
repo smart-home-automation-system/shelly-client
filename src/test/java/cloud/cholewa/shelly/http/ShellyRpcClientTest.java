@@ -45,6 +45,10 @@ class ShellyRpcClientTest {
                 (sut, address) -> sut.coverGoToPosition(address, 0, 30)),
             command("Switch.Set", "{\"id\":2,\"on\":true}", (sut, address) -> sut.switchSet(address, 2, true)),
             command("Switch.Set", "{\"id\":2,\"on\":false}", (sut, address) -> sut.switchSet(address, 2, false)),
+            command("Switch.Set", "{\"id\":0,\"on\":true,\"toggle_after\":8100}",
+                (sut, address) -> sut.switchSet(address, 0, true, 8100)),
+            // a timer left null is not sent
+            command("Switch.Set", "{\"id\":0,\"on\":true}", (sut, address) -> sut.switchSet(address, 0, true, null)),
             command("Boolean.Set", "{\"id\":200,\"value\":true}", (sut, address) -> sut.booleanSet(address, 200, true)),
             command("Boolean.Set", "{\"id\":200,\"value\":false}",
                 (sut, address) -> sut.booleanSet(address, 200, false)),
@@ -98,6 +102,27 @@ class ShellyRpcClientTest {
         device.answersJson(answer);
 
         sut.switchSet(device.address(), 0, true).as(StepVerifier::create).verifyComplete();
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -5 })
+    void shouldRefuseASwitchTimerBelowASecondWithoutACall(int seconds) {
+        sut.switchSet(device.address(), 0, true, seconds).as(StepVerifier::create)
+            .expectErrorSatisfies(error -> assertThat(error).isExactlyInstanceOf(ShellyCallException.class)
+                .hasMessage("Switch.Set: a timer below 1 s, not sent"))
+            .verify();
+
+        assertThat(device.calls()).isZero();
+    }
+
+    @Test
+    void shouldReadTheTimerOfASwitch() {
+        device.answersSample("gen2/switch-status-timer.json");
+
+        sut.switchStatus(device.address(), 0).as(StepVerifier::create).assertNext(output -> {
+            assertThat(output.getTimerStartedAt()).isEqualTo(1791889200.42);
+            assertThat(output.getTimerDuration()).isEqualTo(8100.0);
+        }).verifyComplete();
     }
 
     @Test

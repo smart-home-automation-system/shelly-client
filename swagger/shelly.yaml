@@ -424,6 +424,17 @@ components:
           $ref: '#/components/schemas/EnergyCounter'
         temperature:
           $ref: '#/components/schemas/ComponentTemperature'
+        timer_started_at:
+          description: >-
+            While a timer of the output runs (toggle_after of Switch.Set, auto_on / auto_off of
+            the device): when it started, Unix time in seconds with a fraction. Missing while no
+            timer runs (2.9.0, HAS-595).
+          type: number
+          format: double
+        timer_duration:
+          description: The length of that timer in seconds; missing while no timer runs.
+          type: number
+          format: double
         errors:
           type: array
           items:

@@ -32,7 +32,7 @@ See [Usage](#usage) for what a service has to bring itself.
 
 Current consumers: `blinds-service`, `weather-service` (2.x); `boiler-service`, `heating-service`,
 `shelly-cloud-service`, `water-service` (1.0.0); `appliance-service` (2.2.0 - the Gen1 meter);
-`energy-service` (2.3.0 - the three-phase meter; 2.8.0 - the uptime of a Gen1 plug, HAS-568); `water-service` takes 2.5.0 for the water valve and 2.6.0 for the circulation pump (the timer of a relay, HAS-404); `aircon-service` takes 2.7.0 for the meter of the plug of an air conditioner (HAS-389, for HAS-390).
+`energy-service` (2.3.0 - the three-phase meter; 2.8.0 - the uptime of a Gen1 plug, HAS-568); `water-service` takes 2.5.0 for the water valve and 2.6.0 for the circulation pump (the timer of a relay, HAS-404); `aircon-service` takes 2.7.0 for the meter of the plug of an air conditioner (HAS-389, for HAS-390); `sauna-service` takes 2.9.0 for the safety timer of the preheat plug (HAS-595).
 
 ## Installation
 
@@ -43,7 +43,7 @@ workflow on release.
 <dependency>
     <groupId>cloud.cholewa</groupId>
     <artifactId>shelly-client</artifactId>
-    <version>2.8.0</version>
+    <version>2.9.0</version>
 </dependency>
 ```
 
@@ -79,7 +79,7 @@ The body of the MQTT topic `<device id>/status/<component>:<id>`, and the answer
 
 | Model | Component | What it is |
 |---|---|---|
-| `SwitchStatus` | `switch` | A relay, a plug, one channel of a Pro 4PM: `output`, `source`, and the measurements (`apower`, `voltage`, `current`, `pf`, `freq`, `aenergy`, `temperature`) as decimals. |
+| `SwitchStatus` | `switch` | A relay, a plug, one channel of a Pro 4PM: `output`, `source`, and the measurements (`apower`, `voltage`, `current`, `pf`, `freq`, `aenergy`, `temperature`) as decimals. Since 2.9.0 (HAS-595) `timer_started_at` (Unix seconds with a fraction) and `timer_duration` (seconds) while a timer of the output runs - missing otherwise. |
 | `CoverStatus` | `cover` | A roller: `state` (`open`, `closed`, `opening`, `closing`, `stopped`, `calibrating`), `current_pos` (0 closed to 100 open; missing while `pos_control` is false), `target_pos` (only on the way to a position), `last_direction`, `source`. |
 | `Gen2LightStatus` | `light` | A dimmer: `output`, `brightness`, `source`, `transition` (only while a change lasts). |
 | `RgbwStatus` | `rgb`, `rgbw` | `output`, `rgb` (three numbers), `brightness`, and `white` in the profile `rgbw` only. |
@@ -191,7 +191,7 @@ class BlindsActuator {
 | `ShellyRpcClient` (Gen2+, `POST /rpc/<Method>`) | |
 |---|---|
 | `coverOpen`, `coverClose`, `coverStop`, `coverGoToPosition` | `Mono<Void>` |
-| `switchSet`, `lightSet`, `lightToggle`, `rgbSet`, `rgbwSet` | `Mono<Void>`; a parameter left `null` is not sent, and the device leaves that part as it is |
+| `switchSet`, `lightSet`, `lightToggle`, `rgbSet`, `rgbwSet` | `Mono<Void>`; a parameter left `null` is not sent, and the device leaves that part as it is. `switchSet(address, id, on, toggleAfterSeconds)` (2.9.0, HAS-595) sends `toggle_after`: the output flips back by itself after so many seconds, kept by the device without the caller, replacing `auto_on` / `auto_off` for that switch; `null` sends none, below 1 s fails as a `ShellyCallException` without a call |
 | `booleanSet` | `Boolean.Set` (`{id, value}`) of a virtual boolean - the valve of a Neo Smart Water Valve is `boolean:200`; `Mono<Void>`, refused by the device for a read-only component (2.5.0) |
 | `coverStatus`, `switchStatus`, `lightStatus`, `rgbStatus`, `rgbwStatus` | the model of the component |
 | `status` | `Shelly.GetStatus`: every component under its key (`switch:0`, `sys`), each a raw map |

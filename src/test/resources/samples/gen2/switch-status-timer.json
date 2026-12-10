@@ -1,0 +1,12 @@
+{
+  "id": 0,
+  "source": "HTTP_in",
+  "output": true,
+  "timer_started_at": 1791889200.42,
+  "timer_duration": 8100.00,
+  "apower": 1845.2,
+  "voltage": 229.8,
+  "current": 8.031,
+  "aenergy": {"total": 4120.58, "by_minute": [30753.3, 30751.9, 30749.0], "minute_ts": 1791889260},
+  "temperature": {"tC": 41.6, "tF": 106.9}
+}

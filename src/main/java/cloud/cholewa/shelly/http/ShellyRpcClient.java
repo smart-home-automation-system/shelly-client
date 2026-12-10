@@ -81,8 +81,28 @@ public class ShellyRpcClient {
     }
 
     public Mono<Void> switchSet(String address, int id, boolean on) {
+        return switchSet(address, id, on, null);
+    }
+
+    /**
+     * {@code Switch.Set} with {@code toggle_after}: the output is switched and flips back by
+     * itself after so many seconds, kept by the device even when nobody calls it again (2.9.0,
+     * HAS-595). For this one switch the timer replaces {@code auto_on} / {@code auto_off} of the
+     * device; {@code timer_started_at} and {@code timer_duration} of {@link SwitchStatus} say it
+     * runs.
+     *
+     * @param toggleAfterSeconds
+     *            at least 1; {@code null} sends no timer, as {@link #switchSet(String, int, boolean)}.
+     *            A timer below a second is a {@link ShellyCallException} and no call: an output
+     *            meant to flip back must not be left to chance
+     */
+    public Mono<Void> switchSet(String address, int id, boolean on, Integer toggleAfterSeconds) {
+        if (toggleAfterSeconds != null && toggleAfterSeconds < 1) {
+            return Mono.error(new ShellyCallException("Switch.Set: a timer below 1 s, not sent"));
+        }
         Map<String, Object> params = params(id);
         params.put("on", on);
+        put(params, "toggle_after", toggleAfterSeconds);
         return command(address, "Switch.Set", params);
     }
 
